@@ -1,0 +1,5 @@
+ticket_id,customer_name,email,category,status,created_date,message
+101,Anita Sharma,anita@example.com,Billing,open,2026-11-01,Charged twice for order #441
+102,Rohit Verma,Unknown,Login,closed,2026-11-15,Cannot reset my password
+103,Meera Nair,meera@example.com,Refund,pending,2026-11-20,Need refund for damaged item
+105,Vikram Singh,vikram@example.com,Shipping,open,2026-11-25,Package stuck at hub
