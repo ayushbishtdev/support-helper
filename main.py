@@ -1,14 +1,28 @@
 from datetime import date
+import os
 from pathlib import Path
 from typing import Literal
 
-import pandas as pd
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "clean_tickets.csv"
+PROJECT_DIR = Path(__file__).resolve().parent
+load_dotenv(PROJECT_DIR / ".env")
 app = FastAPI()
+
+
+def get_db_connection():
+    return psycopg2.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+    )
 
 
 class TicketCreate(BaseModel):
@@ -28,20 +42,51 @@ def health():
 
 @app.get("/tickets")
 def get_tickets():
-    tickets = pd.read_csv(DATA_PATH)
-    return tickets.to_dict(orient="records")
+    connection = get_db_connection()
+    try:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("SELECT * FROM tickets ORDER BY ticket_id")
+            return cursor.fetchall()
+    finally:
+        connection.close()
 
 
 @app.post("/tickets", status_code=201)
 def create_ticket(ticket: TicketCreate):
-    tickets = pd.read_csv(DATA_PATH)
-    ticket_data = ticket.model_dump()
-    created_ticket = {
-        "ticket_id": int(tickets["ticket_id"].max()) + 1,
-        **ticket_data,
-        "created_date": date.today().strftime("%Y-%m-%d"),
-    }
-
-    tickets = pd.concat([tickets, pd.DataFrame([created_ticket])], ignore_index=True)
-    tickets.to_csv(DATA_PATH, index=False)
-    return created_ticket
+    connection = get_db_connection()
+    try:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute(
+                "SELECT COALESCE(MAX(ticket_id), 100) + 1 AS ticket_id FROM tickets"
+            )
+            ticket_id = cursor.fetchone()["ticket_id"]
+            ticket_data = ticket.model_dump()
+            cursor.execute(
+                """
+                INSERT INTO tickets (
+                    ticket_id,
+                    customer_name,
+                    email,
+                    category,
+                    status,
+                    created_date,
+                    message
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING *
+                """,
+                (
+                    ticket_id,
+                    ticket_data["customer_name"],
+                    ticket_data["email"],
+                    ticket_data["category"],
+                    ticket_data["status"],
+                    date.today(),
+                    ticket_data["message"],
+                ),
+            )
+            created_ticket = cursor.fetchone()
+        connection.commit()
+        return created_ticket
+    finally:
+        connection.close()
