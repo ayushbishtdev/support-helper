@@ -6,8 +6,11 @@ from typing import Literal
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+
+from ai_service import triage_ticket
+from pii_masker import mask_ticket
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -47,6 +50,51 @@ def get_tickets():
         with connection.cursor(cursor_factory=RealDictCursor) as cursor:
             cursor.execute("SELECT * FROM tickets ORDER BY ticket_id")
             return cursor.fetchall()
+    finally:
+        connection.close()
+
+
+@app.post("/tickets/{ticket_id}/triage")
+def triage_ticket_endpoint(ticket_id: int):
+    connection = get_db_connection()
+    try:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute(
+                """
+                ALTER TABLE tickets
+                ADD COLUMN IF NOT EXISTS ai_category TEXT,
+                ADD COLUMN IF NOT EXISTS priority TEXT,
+                ADD COLUMN IF NOT EXISTS draft_reply TEXT
+                """
+            )
+            cursor.execute(
+                "SELECT * FROM tickets WHERE ticket_id = %s",
+                (ticket_id,),
+            )
+            ticket = cursor.fetchone()
+            if ticket is None:
+                raise HTTPException(404, "Ticket not found")
+
+            triage_result = triage_ticket(mask_ticket(dict(ticket)))
+            cursor.execute(
+                """
+                UPDATE tickets
+                SET ai_category = %s, priority = %s, draft_reply = %s
+                WHERE ticket_id = %s
+                RETURNING *
+                """,
+                (
+                    triage_result["ai_category"],
+                    triage_result["priority"],
+                    triage_result["draft_reply"],
+                    ticket_id,
+                ),
+            )
+            updated_ticket = cursor.fetchone()
+            if updated_ticket is None:
+                raise HTTPException(404, "Ticket not found")
+        connection.commit()
+        return updated_ticket
     finally:
         connection.close()
 
