@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ai_service import triage_ticket
 from pii_masker import mask_ticket
+from policy_retriever import retrieve_policies
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -64,7 +65,8 @@ def triage_ticket_endpoint(ticket_id: int):
                 ALTER TABLE tickets
                 ADD COLUMN IF NOT EXISTS ai_category TEXT,
                 ADD COLUMN IF NOT EXISTS priority TEXT,
-                ADD COLUMN IF NOT EXISTS draft_reply TEXT
+                ADD COLUMN IF NOT EXISTS draft_reply TEXT,
+                ADD COLUMN IF NOT EXISTS policy_used TEXT
                 """
             )
             cursor.execute(
@@ -75,11 +77,14 @@ def triage_ticket_endpoint(ticket_id: int):
             if ticket is None:
                 raise HTTPException(404, "Ticket not found")
 
-            triage_result = triage_ticket(mask_ticket(dict(ticket)))
+            masked_ticket = mask_ticket(dict(ticket))
+            retrieved_policies = retrieve_policies(masked_ticket["message"])
+            triage_result = triage_ticket(masked_ticket, retrieved_policies)
             cursor.execute(
                 """
                 UPDATE tickets
-                SET ai_category = %s, priority = %s, draft_reply = %s
+                SET ai_category = %s, priority = %s, draft_reply = %s,
+                    policy_used = %s
                 WHERE ticket_id = %s
                 RETURNING *
                 """,
@@ -87,6 +92,7 @@ def triage_ticket_endpoint(ticket_id: int):
                     triage_result["ai_category"],
                     triage_result["priority"],
                     triage_result["draft_reply"],
+                    triage_result["policy_used"],
                     ticket_id,
                 ),
             )
