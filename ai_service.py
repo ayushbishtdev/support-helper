@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import re
 from pathlib import Path
@@ -58,7 +58,7 @@ def triage_ticket(
 
     response = client.chat.completions.create(
         model=OPENROUTER_MODEL,
-        max_tokens=350,
+        max_tokens=1200,
         messages=[
             {
                 "role": "system",
@@ -107,3 +107,4 @@ def triage_ticket(
         raise ValueError("The model returned an invalid policy citation.")
 
     return result
+

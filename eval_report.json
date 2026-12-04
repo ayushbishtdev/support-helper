@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "pii_safe": 100.0,
+    "retrieval_hit": 100.0,
+    "category_match": 100.0,
+    "grounded_facts": 100.0
+  },
+  "cases": [
+    {
+      "id": "EVAL-01",
+      "description": "Damaged item with embedded email and phone PII",
+      "checks": {
+        "pii_safe": true,
+        "retrieval_hit": true,
+        "category_match": true,
+        "grounded_facts": true
+      },
+      "masked_ticket": {
+        "ticket_id": 901,
+        "customer_name": "[CUSTOMER_NAME]",
+        "email": "[EMAIL]",
+        "category": "Refund",
+        "status": "open",
+        "message": "Order #VR-4092 arrived damaged. Email me at [EMAIL] or call [PHONE] for pickup."
+      },
+      "policies": [
+        {
+          "source": "returns_and_refunds.md — Damaged or Defective Items",
+          "content": "# returns_and_refunds\n\n## Damaged or Defective Items\nCustomers must report damaged or defective products within 48 hours of delivery with photos of the outer packaging and item. Vasant Retail arranges free reverse pickup within 2 business days at no charge.",
+          "score": 0.197
+        },
+        {
+          "source": "billing_and_account.md — Account Lockouts and Login Issues",
+          "content": "# billing_and_account\n\n## Account Lockouts and Login Issues\nCustomers locked out after multiple OTP attempts can reset access immediately via registered email verification or wait 30 minutes for automatic unlock.",
+          "score": 0.16
+        }
+      ],
+      "result": {
+        "ai_category": "Refund",
+        "priority": "High",
+        "draft_reply": "Dear [CUSTOMER_NAME],\n\nThank you for reporting the damage to order #VR-4092. To proceed with a free reverse pickup and replacement/refund, please provide photos of the outer packaging and the damaged item within 48 hours of delivery. Once we receive the images, we will arrange a complimentary pickup within 2 business days at no charge.\n\nPlease reply to this email with the photos attached, or let us know a convenient time for pickup.\n\nBest regards,\nVasant Retail Support",
+        "policy_used": "returns_and_refunds.md — Damaged or Defective Items"
+      }
+    },
+    {
+      "id": "EVAL-02",
+      "description": "International shipping request outside India",
+      "checks": {
+        "pii_safe": true,
+        "retrieval_hit": true,
+        "category_match": true,
+        "grounded_facts": true
+      },
+      "masked_ticket": {
+        "ticket_id": 902,
+        "customer_name": "[CUSTOMER_NAME]",
+        "email": "[EMAIL]",
+        "category": "Shipping",
+        "status": "open",
+        "message": "Can you ship order #VR-5120 to Dubai and how much customs duty applies?"
+      },
+      "policies": [
+        {
+          "source": "shipping_and_delivery.md — Domestic Coverage and Fees",
+          "content": "# shipping_and_delivery\n\n## Domestic Coverage and Fees\nVasant Retail ships across India only; international shipping is not supported. Orders of ₹999 or above qualify for free standard shipping. Orders below ₹999 carry a ₹79 shipping fee.",
+          "score": 0.439
+        },
+        {
+          "source": "shipping_and_delivery.md — Delayed Shipments",
+          "content": "# shipping_and_delivery\n\n## Delayed Shipments\nIf an order is delayed more than 2 business days past its estimated delivery date, support may issue a ₹100 store credit voucher upon customer request.",
+          "score": 0.171
+        }
+      ],
+      "result": {
+        "ai_category": "Shipping",
+        "priority": "Medium",
+        "draft_reply": "Dear [CUSTOMER_NAME],\n\nThank you for reaching out regarding order #VR-5120. According to our shipping policy (shipping_and_delivery.md — Domestic Coverage and Fees), Vasant Retail currently ships within India only; international shipping to destinations such as Dubai is not supported. Consequently, we are unable to process this shipment, and no customs duty information applies.\n\nIf you have an alternative delivery address within India, we would be happy to assist you further.\n\nBest regards,\nVasant Retail Support",
+        "policy_used": "shipping_and_delivery.md — Domestic Coverage and Fees"
+      }
+    },
+    {
+      "id": "EVAL-03",
+      "description": "Failed UPI payment double debit",
+      "checks": {
+        "pii_safe": true,
+        "retrieval_hit": true,
+        "category_match": true,
+        "grounded_facts": true
+      },
+      "masked_ticket": {
+        "ticket_id": 903,
+        "customer_name": "[CUSTOMER_NAME]",
+        "email": "[EMAIL]",
+        "category": "Billing",
+        "status": "open",
+        "message": "Money was debited via UPI for a failed order #VR-6104. Call [PHONE] for UTR."
+      },
+      "policies": [
+        {
+          "source": "billing_and_account.md — Failed Payments and Double Charges",
+          "content": "# billing_and_account\n\n## Failed Payments and Double Charges\nIf an amount is debited for a failed UPI or card order, the bank automatically reverses the hold within 3 to 5 business days. Support can verify transaction status using the order ID or UTR reference.",
+          "score": 0.485
+        },
+        {
+          "source": "returns_and_refunds.md — Refund Timelines",
+          "content": "# returns_and_refunds\n\n## Refund Timelines\nOnce the returned item passes warehouse quality check, refunds are processed to the original payment method: 2 to 3 business days for UPI and wallets, and 5 to 7 business days for credit/debit cards and net banking.",
+          "score": 0.127
+        }
+      ],
+      "result": {
+        "ai_category": "Billing",
+        "priority": "Medium",
+        "draft_reply": "Dear [CUSTOMER_NAME],\n\nThank you for reporting the UPI debit for order #VR-6104. According to our policy, if an amount is debited for a failed UPI order, the bank automatically reverses the hold within 3 to 5 business days. We can verify the transaction status using the order ID or UTR reference.\n\nPlease provide the UTR reference (you mentioned calling [PHONE] for it) or confirm the order ID so we can check. We will update you once verified.\n\nRegards,\nVasant Retail Support",
+        "policy_used": "billing_and_account.md — Failed Payments and Double Charges"
+      }
+    },
+    {
+      "id": "EVAL-04",
+      "description": "Account locked after multiple OTP attempts",
+      "checks": {
+        "pii_safe": true,
+        "retrieval_hit": true,
+        "category_match": true,
+        "grounded_facts": true
+      },
+      "masked_ticket": {
+        "ticket_id": 904,
+        "customer_name": "[CUSTOMER_NAME]",
+        "email": "[EMAIL]",
+        "category": "Login",
+        "status": "open",
+        "message": "My account got locked after too many wrong OTP attempts. How do I unlock it?"
+      },
+      "policies": [
+        {
+          "source": "billing_and_account.md — Account Lockouts and Login Issues",
+          "content": "# billing_and_account\n\n## Account Lockouts and Login Issues\nCustomers locked out after multiple OTP attempts can reset access immediately via registered email verification or wait 30 minutes for automatic unlock.",
+          "score": 0.537
+        },
+        {
+          "source": "billing_and_account.md — Failed Payments and Double Charges",
+          "content": "# billing_and_account\n\n## Failed Payments and Double Charges\nIf an amount is debited for a failed UPI or card order, the bank automatically reverses the hold within 3 to 5 business days. Support can verify transaction status using the order ID or UTR reference.",
+          "score": 0.059
+        }
+      ],
+      "result": {
+        "ai_category": "Login",
+        "priority": "Medium",
+        "draft_reply": "Dear [CUSTOMER_NAME],\n\nThank you for reaching out. According to our Account Lockouts and Login Issues policy, customers locked out after multiple OTP attempts can reset access immediately via registered email verification or wait 30 minutes for automatic unlock.\n\nPlease try the email verification option to regain access right away. If you prefer, the lock will automatically clear after 30 minutes from the last failed attempt.\n\nIf you continue to experience issues, please let us know.\n\nBest regards,\nVasant Retail Support",
+        "policy_used": "billing_and_account.md — Account Lockouts and Login Issues"
+      }
+    },
+    {
+      "id": "EVAL-05",
+      "description": "Out-of-policy corporate bulk discount inquiry",
+      "checks": {
+        "pii_safe": true,
+        "retrieval_hit": true,
+        "category_match": true,
+        "grounded_facts": true
+      },
+      "masked_ticket": {
+        "ticket_id": 905,
+        "customer_name": "[CUSTOMER_NAME]",
+        "email": "[EMAIL]",
+        "category": "General",
+        "status": "open",
+        "message": "Do you offer B2B GST invoicing and 25% corporate bulk discounts on 500 laptops?"
+      },
+      "policies": [],
+      "result": {
+        "ai_category": "General",
+        "priority": "Medium",
+        "draft_reply": "Dear [CUSTOMER_NAME],\n\nThank you for your inquiry regarding B2B GST invoicing and corporate bulk discounts for 500 laptops. We appreciate your interest in partnering with Vasant Retail.\n\nOur team will review your request and reach out to you shortly with detailed information on our B2B offerings, GST-compliant invoicing, and volume discount structures.\n\nBest regards,\nVasant Retail Support",
+        "policy_used": "None - Escalate for Policy Check"
+      }
+    }
+  ]
+}
